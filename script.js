@@ -3,42 +3,82 @@ const perfumes = [
     {
         id: 1,
         name: "Gucci Flora",
-        volume: "100ml",
+        volume: "100ml Eau de Parfum",
         price: 5600,
         image: "https://images.unsplash.com/photo-1541643600914-78b084683601?w=400&h=500&fit=crop",
-        description: "A vibrant floral fragrance with notes of peony, rose, and osmanthus",
-        notes: ["Peony", "Rose", "Osmanthus"],
-        gradient: "gradient-pink"
+        description: "A vibrant floral fragrance with enchanting notes of peony, rose, and osmanthus. This captivating scent embodies feminine elegance and natural beauty.",
+        notes: ["Peony", "Rose", "Osmanthus", "Patchouli"],
+        gradient: "gradient-rose"
     },
     {
         id: 2,
         name: "GOOD GIRL",
-        volume: "100ml",
+        volume: "80ml Eau de Parfum",
         price: 8000,
         image: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?w=400&h=500&fit=crop",
-        description: "Bold and seductive with jasmine, tuberose, and almond notes",
-        notes: ["Jasmine", "Tuberose", "Almond"],
+        description: "Bold and seductive, this iconic fragrance balances jasmine and tuberose with delicate almond notes. A statement of confident femininity.",
+        notes: ["Jasmine", "Tuberose", "Cocoa", "Almond"],
         gradient: "gradient-purple"
     },
     {
         id: 3,
         name: "DUNHILL ICON",
-        volume: "100ml",
+        volume: "100ml Eau de Parfum",
         price: 11900,
         image: "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=400&h=500&fit=crop",
-        description: "Sophisticated blend of bergamot, black pepper, and vetiver",
-        notes: ["Bergamot", "Black Pepper", "Vetiver"],
+        description: "A sophisticated blend of bergamot, black pepper, and vetiver. This distinguished fragrance captures the essence of modern British luxury.",
+        notes: ["Bergamot", "Black Pepper", "Vetiver", "Oud"],
         gradient: "gradient-slate"
     },
     {
         id: 4,
         name: "DIOR SAUVAGE",
-        volume: "100ml",
+        volume: "100ml Eau de Parfum",
         price: 8999,
         image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=400&h=500&fit=crop",
-        description: "Fresh and powerful with calabrian bergamot and ambroxan",
-        notes: ["Calabrian Bergamot", "Pepper", "Ambroxan"],
+        description: "Fresh and powerful with Calabrian bergamot and ambroxan. A raw, noble essence that evokes wide-open spaces under an endless sky.",
+        notes: ["Calabrian Bergamot", "Pepper", "Ambroxan", "Cedar"],
         gradient: "gradient-blue"
+    },
+    {
+        id: 5,
+        name: "TOM FORD Oud Wood",
+        volume: "50ml Eau de Parfum",
+        price: 15500,
+        image: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?w=400&h=500&fit=crop",
+        description: "An exotic blend of rare oud, sandalwood, and Chinese pepper. This iconic fragrance represents the pinnacle of luxury perfumery.",
+        notes: ["Rare Oud", "Sandalwood", "Chinese Pepper", "Vetiver"],
+        gradient: "gradient-gold"
+    },
+    {
+        id: 6,
+        name: "CHANEL N°5",
+        volume: "100ml Eau de Parfum",
+        price: 12800,
+        image: "https://images.unsplash.com/photo-1588405748880-12d1d2a59f75?w=400&h=500&fit=crop",
+        description: "The timeless floral aldehyde masterpiece. A legendary bouquet of rose, jasmine, and vanilla that has defined elegance for over a century.",
+        notes: ["Rose", "Jasmine", "Ylang-Ylang", "Vanilla"],
+        gradient: "gradient-rose"
+    },
+    {
+        id: 7,
+        name: "CREED Aventus",
+        volume: "100ml Eau de Parfum",
+        price: 18900,
+        image: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?w=400&h=500&fit=crop",
+        description: "A bold symphony of pineapple, birch, and musk. Crafted for the man of action, this iconic scent celebrates strength and vision.",
+        notes: ["Pineapple", "Birch", "Musk", "Oak Moss"],
+        gradient: "gradient-emerald"
+    },
+    {
+        id: 8,
+        name: "JO MALONE Wood Sage",
+        volume: "100ml Cologne",
+        price: 9500,
+        image: "https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=400&h=500&fit=crop",
+        description: "Fresh sea salt mingles with sage for an earthy, windswept scent. Escape to the rugged British coastline with this award-winning fragrance.",
+        notes: ["Sea Salt", "Sage", "Grapefruit", "Ambrette"],
+        gradient: "gradient-amber"
     }
 ];
 
@@ -106,37 +146,72 @@ function getTotalItems() {
 function renderProducts(productsToRender = perfumes) {
     productsGrid.innerHTML = productsToRender.map(perfume => `
         <div class="product-card" data-id="${perfume.id}">
-            <div class="product-image-container">
+            <div class="product-image-container" data-open-detail="${perfume.id}">
                 <img src="${perfume.image}" alt="${perfume.name}" class="product-image" loading="lazy">
                 <div class="product-overlay ${perfume.gradient}"></div>
-                <button class="wishlist-btn ${wishlist.some(w => w.id === perfume.id) ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist(${perfume.id})">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="${wishlist.some(w => w.id === perfume.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button class="wishlist-btn ${wishlist.some(w => w.id === perfume.id) ? 'active' : ''}" data-wishlist="${perfume.id}">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="${wishlist.some(w => w.id === perfume.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                     </svg>
                 </button>
             </div>
-            <h3 class="product-name">${perfume.name}</h3>
-            <p class="product-volume">${perfume.volume}</p>
-            <p class="product-description">${perfume.description}</p>
-            <p class="product-price">${formatPrice(perfume.price)}</p>
+            <div class="product-info" data-open-detail="${perfume.id}">
+                <h3 class="product-name">${perfume.name}</h3>
+                <p class="product-volume">${perfume.volume}</p>
+                <p class="product-description">${perfume.description}</p>
+                <p class="product-price">${formatPrice(perfume.price)}</p>
+            </div>
             <div class="product-actions">
-                <button class="btn-secondary" onclick="event.stopPropagation(); addToCart(${perfume.id})">Add to Cart</button>
-                <button class="btn-primary" onclick="event.stopPropagation(); buyNow(${perfume.id})">Buy Now</button>
+                <button class="btn-secondary" data-add-cart="${perfume.id}">Add to Bag</button>
+                <button class="btn-primary" data-buy-now="${perfume.id}">Buy Now</button>
             </div>
         </div>
     `).join('');
-
-    // Add click listeners for product detail
-    document.querySelectorAll('.product-card').forEach(card => {
-        card.addEventListener('click', () => {
-            const id = parseInt(card.dataset.id);
-            showProductDetail(id);
-        });
-    });
 }
 
+// ===== Global Event Delegation for Product Actions =====
+document.addEventListener('click', function (e) {
+    // Handle Add to Cart button
+    const addCartBtn = e.target.closest('[data-add-cart]');
+    if (addCartBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseInt(addCartBtn.dataset.addCart);
+        addToCart(id, addCartBtn);
+        return;
+    }
+
+    // Handle Buy Now button
+    const buyNowBtn = e.target.closest('[data-buy-now]');
+    if (buyNowBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseInt(buyNowBtn.dataset.buyNow);
+        buyNow(id);
+        return;
+    }
+
+    // Handle Wishlist button
+    const wishlistBtn = e.target.closest('[data-wishlist]');
+    if (wishlistBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseInt(wishlistBtn.dataset.wishlist);
+        toggleWishlist(id);
+        return;
+    }
+
+    // Handle clicking on product image or info to open detail
+    const openDetail = e.target.closest('[data-open-detail]');
+    if (openDetail && !e.target.closest('button')) {
+        const id = parseInt(openDetail.dataset.openDetail);
+        showProductDetail(id);
+        return;
+    }
+});
+
 // ===== Cart Functions =====
-function addToCart(id) {
+function addToCart(id, btnElement) {
     const perfume = perfumes.find(p => p.id === id);
     const existing = cart.find(item => item.id === id);
 
@@ -148,6 +223,17 @@ function addToCart(id) {
 
     updateCartUI();
     saveToLocalStorage();
+
+    // Show brief feedback on the button
+    if (btnElement) {
+        const originalText = btnElement.textContent;
+        btnElement.textContent = 'Added ✓';
+        btnElement.style.pointerEvents = 'none';
+        setTimeout(() => {
+            btnElement.textContent = originalText;
+            btnElement.style.pointerEvents = '';
+        }, 1000);
+    }
 }
 
 function updateQuantity(id, delta) {
@@ -179,11 +265,11 @@ function updateCartUI() {
     if (cart.length === 0) {
         cartItems.innerHTML = `
             <div class="cart-empty">
-                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
                     <path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
                 </svg>
-                <p>Your cart is empty</p>
+                <p>Your bag is empty</p>
             </div>
         `;
         cartFooter.classList.remove('visible');
@@ -197,18 +283,18 @@ function updateCartUI() {
                     <p class="cart-item-price">${formatPrice(item.price)}</p>
                     <div class="cart-item-controls">
                         <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14"/>
                             </svg>
                         </button>
                         <span class="qty-value">${item.quantity}</span>
                         <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M5 12h14"/><path d="M12 5v14"/>
                             </svg>
                         </button>
                         <button class="remove-btn" onclick="removeFromCart(${item.id})">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
                             </svg>
                         </button>
@@ -256,7 +342,7 @@ function showProductDetail(id) {
             </div>
             
             <div class="detail-actions">
-                <button class="btn-secondary" onclick="addToCart(${perfume.id}); closeProductDetail();">Add to Cart</button>
+                <button class="btn-secondary" onclick="addToCart(${perfume.id}); closeProductDetail();">Add to Bag</button>
                 <button class="btn-primary" onclick="buyNow(${perfume.id}); closeProductDetail();">Buy Now</button>
             </div>
         </div>
@@ -289,7 +375,7 @@ function openCheckout() {
     // Update order summary
     orderItems.innerHTML = cart.map(item => `
         <div class="order-item">
-            <span>${item.name} x ${item.quantity}</span>
+            <span>${item.name} × ${item.quantity}</span>
             <span>${formatPrice(item.price * item.quantity)}</span>
         </div>
     `).join('');
@@ -316,7 +402,7 @@ function closeSearchModal() {
     searchModal.classList.remove('active');
     document.body.style.overflow = '';
     searchInput.value = '';
-    searchResults.innerHTML = '';
+    searchResults.innerHTML = '<p class="search-hint">Start typing to search for perfumes...</p>';
 }
 
 function performSearch(query) {
@@ -352,22 +438,46 @@ function performSearch(query) {
 function toggleWishlist(id) {
     const perfume = perfumes.find(p => p.id === id);
     const index = wishlist.findIndex(w => w.id === id);
+    const isAdding = index === -1;
 
-    if (index > -1) {
-        wishlist.splice(index, 1);
-    } else {
+    if (isAdding) {
         wishlist.push(perfume);
+    } else {
+        wishlist.splice(index, 1);
+    }
+
+    // Update only the specific button instead of re-rendering all products
+    const card = document.querySelector(`.product-card[data-id="${id}"]`);
+    if (card) {
+        const btn = card.querySelector('.wishlist-btn');
+        const svg = btn.querySelector('svg');
+
+        if (isAdding) {
+            btn.classList.add('active');
+            svg.setAttribute('fill', 'currentColor');
+        } else {
+            btn.classList.remove('active');
+            svg.setAttribute('fill', 'none');
+        }
     }
 
     updateWishlistUI();
-    renderProducts();
     saveToLocalStorage();
 }
 
 function removeFromWishlist(id) {
     wishlist = wishlist.filter(w => w.id !== id);
+
+    // Update the specific button in the product grid
+    const card = document.querySelector(`.product-card[data-id="${id}"]`);
+    if (card) {
+        const btn = card.querySelector('.wishlist-btn');
+        const svg = btn.querySelector('svg');
+        btn.classList.remove('active');
+        svg.setAttribute('fill', 'none');
+    }
+
     updateWishlistUI();
-    renderProducts();
     saveToLocalStorage();
 }
 
@@ -380,7 +490,7 @@ function updateWishlistUI() {
     if (wishlist.length === 0) {
         wishlistItems.innerHTML = `
             <div class="wishlist-empty">
-                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                 </svg>
                 <p>Your wishlist is empty</p>
@@ -395,9 +505,9 @@ function updateWishlistUI() {
                     <p class="wishlist-item-volume">${item.volume}</p>
                     <p class="wishlist-item-price">${formatPrice(item.price)}</p>
                     <div class="wishlist-item-actions">
-                        <button class="btn-secondary btn-small" onclick="addToCart(${item.id})">Add to Cart</button>
+                        <button class="btn-secondary btn-small" onclick="addToCart(${item.id})">Add to Bag</button>
                         <button class="remove-btn" onclick="removeFromWishlist(${item.id})">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
                             </svg>
                         </button>
@@ -439,7 +549,7 @@ function updateProfileUI() {
         profileContent.innerHTML = `
             <div class="profile-header">
                 <div class="profile-avatar">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
                         <circle cx="12" cy="8" r="5"/>
                         <path d="M20 21a8 8 0 0 0-16 0"/>
                     </svg>
@@ -450,14 +560,14 @@ function updateProfileUI() {
             <div class="profile-stats">
                 <div class="stat-item">
                     <span class="stat-value">${cart.length}</span>
-                    <span class="stat-label">Cart Items</span>
+                    <span class="stat-label">Bag Items</span>
                 </div>
                 <div class="stat-item">
                     <span class="stat-value">${wishlist.length}</span>
                     <span class="stat-label">Wishlist</span>
                 </div>
             </div>
-            <button class="btn-secondary btn-logout" onclick="logout()">Logout</button>
+            <button class="btn-secondary btn-logout" onclick="logout()">Sign Out</button>
         `;
     } else {
         document.getElementById('authTabs').style.display = 'flex';
@@ -522,14 +632,14 @@ function register(e) {
     currentUser = newUser;
     localStorage.setItem('currentUser', JSON.stringify(newUser));
     updateProfileUI();
-    alert('Registration successful! Welcome, ' + name + '!');
+    alert('Welcome to Fleur d\'Or, ' + name + '!');
 }
 
 function logout() {
     currentUser = null;
     localStorage.removeItem('currentUser');
     updateProfileUI();
-    alert('You have been logged out');
+    alert('You have been signed out');
 }
 
 // ===== Local Storage =====
@@ -588,10 +698,11 @@ checkoutForm.addEventListener('submit', (e) => {
         return;
     }
 
-    alert('Order placed successfully! We will contact you soon for delivery confirmation.');
+    alert('Thank you for your order! We will contact you soon to confirm delivery details.');
 
     cart = [];
     updateCartUI();
+    saveToLocalStorage();
     closeCheckoutModal();
     checkoutForm.reset();
 });
@@ -650,10 +761,58 @@ window.addEventListener('scroll', () => {
     lastScrollTop = scrollTop;
 });
 
+// ===== Gold Particles Animation =====
+function createGoldParticles() {
+    const container = document.getElementById('goldParticles');
+    if (!container) return;
+
+    for (let i = 0; i < 20; i++) {
+        const particle = document.createElement('div');
+        particle.style.cssText = `
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.8) 0%, transparent 70%);
+            border-radius: 50%;
+            left: ${Math.random() * 100}%;
+            top: ${Math.random() * 100}%;
+            opacity: ${0.2 + Math.random() * 0.4};
+            animation: floatParticle ${8 + Math.random() * 12}s ease-in-out infinite;
+            animation-delay: ${-Math.random() * 10}s;
+        `;
+        container.appendChild(particle);
+    }
+
+    // Add keyframes for particle animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes floatParticle {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.3;
+            }
+            25% {
+                transform: translate(30px, -40px) scale(1.2);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-20px, -80px) scale(0.8);
+                opacity: 0.2;
+            }
+            75% {
+                transform: translate(10px, -40px) scale(1.1);
+                opacity: 0.4;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+}
+
 // ===== Initialize =====
 document.addEventListener('DOMContentLoaded', () => {
     loadFromLocalStorage();
     renderProducts();
     updateCartUI();
     updateWishlistUI();
+    createGoldParticles();
 });
