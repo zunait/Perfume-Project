@@ -35,7 +35,7 @@ const perfumes = [
         name: "DIOR SAUVAGE",
         volume: "100ml",
         price: 8999,
-        image: "https://images.unsplash.com/photo-1590736969955-71cc94901144?w=400&h=500&fit=crop",
+        image: "https://images.unsplash.com/photo-1594035910387-fea47794261f?w=400&h=500&fit=crop",
         description: "Fresh and powerful with calabrian bergamot and ambroxan",
         notes: ["Calabrian Bergamot", "Pepper", "Ambroxan"],
         gradient: "gradient-blue"
@@ -44,6 +44,8 @@ const perfumes = [
 
 // ===== State =====
 let cart = [];
+let wishlist = [];
+let currentUser = null;
 
 // ===== DOM Elements =====
 const productsGrid = document.getElementById('productsGrid');
@@ -65,6 +67,28 @@ const checkoutForm = document.getElementById('checkoutForm');
 const orderItems = document.getElementById('orderItems');
 const orderTotal = document.getElementById('orderTotal');
 
+// Search elements
+const searchBtn = document.getElementById('searchBtn');
+const searchModal = document.getElementById('searchModal');
+const closeSearch = document.getElementById('closeSearch');
+const searchInput = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+
+// Wishlist elements
+const wishlistBtn = document.getElementById('wishlistBtn');
+const wishlistModal = document.getElementById('wishlistModal');
+const closeWishlist = document.getElementById('closeWishlist');
+const wishlistItems = document.getElementById('wishlistItems');
+const wishlistCount = document.getElementById('wishlistCount');
+
+// Profile elements
+const profileBtn = document.getElementById('profileBtn');
+const profileModal = document.getElementById('profileModal');
+const closeProfile = document.getElementById('closeProfile');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+const profileContent = document.getElementById('profileContent');
+
 // ===== Helper Functions =====
 function formatPrice(price) {
     return '৳' + price.toLocaleString();
@@ -79,14 +103,14 @@ function getTotalItems() {
 }
 
 // ===== Render Products =====
-function renderProducts() {
-    productsGrid.innerHTML = perfumes.map(perfume => `
+function renderProducts(productsToRender = perfumes) {
+    productsGrid.innerHTML = productsToRender.map(perfume => `
         <div class="product-card" data-id="${perfume.id}">
             <div class="product-image-container">
                 <img src="${perfume.image}" alt="${perfume.name}" class="product-image" loading="lazy">
                 <div class="product-overlay ${perfume.gradient}"></div>
-                <button class="wishlist-btn" onclick="event.stopPropagation()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button class="wishlist-btn ${wishlist.some(w => w.id === perfume.id) ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist(${perfume.id})">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="${wishlist.some(w => w.id === perfume.id) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                     </svg>
                 </button>
@@ -123,6 +147,7 @@ function addToCart(id) {
     }
 
     updateCartUI();
+    saveToLocalStorage();
 }
 
 function updateQuantity(id, delta) {
@@ -133,6 +158,7 @@ function updateQuantity(id, delta) {
             removeFromCart(id);
         } else {
             updateCartUI();
+            saveToLocalStorage();
         }
     }
 }
@@ -140,6 +166,7 @@ function updateQuantity(id, delta) {
 function removeFromCart(id) {
     cart = cart.filter(item => item.id !== id);
     updateCartUI();
+    saveToLocalStorage();
 }
 
 function updateCartUI() {
@@ -278,8 +305,251 @@ function closeCheckoutModal() {
     document.body.style.overflow = '';
 }
 
+// ===== Search Functions =====
+function openSearch() {
+    searchModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => searchInput.focus(), 100);
+}
+
+function closeSearchModal() {
+    searchModal.classList.remove('active');
+    document.body.style.overflow = '';
+    searchInput.value = '';
+    searchResults.innerHTML = '';
+}
+
+function performSearch(query) {
+    if (!query.trim()) {
+        searchResults.innerHTML = '<p class="search-hint">Start typing to search for perfumes...</p>';
+        return;
+    }
+
+    const results = perfumes.filter(p =>
+        p.name.toLowerCase().includes(query.toLowerCase()) ||
+        p.description.toLowerCase().includes(query.toLowerCase()) ||
+        p.notes.some(note => note.toLowerCase().includes(query.toLowerCase()))
+    );
+
+    if (results.length === 0) {
+        searchResults.innerHTML = '<p class="no-results">No perfumes found matching your search.</p>';
+        return;
+    }
+
+    searchResults.innerHTML = results.map(perfume => `
+        <div class="search-result-item" onclick="showProductDetail(${perfume.id}); closeSearchModal();">
+            <img src="${perfume.image}" alt="${perfume.name}" class="search-result-image">
+            <div class="search-result-info">
+                <h4>${perfume.name}</h4>
+                <p>${perfume.volume}</p>
+                <p class="search-result-price">${formatPrice(perfume.price)}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ===== Wishlist Functions =====
+function toggleWishlist(id) {
+    const perfume = perfumes.find(p => p.id === id);
+    const index = wishlist.findIndex(w => w.id === id);
+
+    if (index > -1) {
+        wishlist.splice(index, 1);
+    } else {
+        wishlist.push(perfume);
+    }
+
+    updateWishlistUI();
+    renderProducts();
+    saveToLocalStorage();
+}
+
+function removeFromWishlist(id) {
+    wishlist = wishlist.filter(w => w.id !== id);
+    updateWishlistUI();
+    renderProducts();
+    saveToLocalStorage();
+}
+
+function updateWishlistUI() {
+    // Update count
+    wishlistCount.textContent = wishlist.length;
+    wishlistCount.classList.toggle('visible', wishlist.length > 0);
+
+    // Update items
+    if (wishlist.length === 0) {
+        wishlistItems.innerHTML = `
+            <div class="wishlist-empty">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+                <p>Your wishlist is empty</p>
+            </div>
+        `;
+    } else {
+        wishlistItems.innerHTML = wishlist.map(item => `
+            <div class="wishlist-item">
+                <img src="${item.image}" alt="${item.name}" class="wishlist-item-image">
+                <div class="wishlist-item-info">
+                    <h4 class="wishlist-item-name">${item.name}</h4>
+                    <p class="wishlist-item-volume">${item.volume}</p>
+                    <p class="wishlist-item-price">${formatPrice(item.price)}</p>
+                    <div class="wishlist-item-actions">
+                        <button class="btn-secondary btn-small" onclick="addToCart(${item.id})">Add to Cart</button>
+                        <button class="remove-btn" onclick="removeFromWishlist(${item.id})">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+}
+
+function openWishlist() {
+    wishlistModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeWishlistModal() {
+    wishlistModal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// ===== Profile Functions =====
+function openProfile() {
+    profileModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    updateProfileUI();
+}
+
+function closeProfileModal() {
+    profileModal.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function updateProfileUI() {
+    if (currentUser) {
+        document.getElementById('authTabs').style.display = 'none';
+        document.getElementById('loginForm').style.display = 'none';
+        document.getElementById('registerForm').style.display = 'none';
+        profileContent.style.display = 'block';
+        profileContent.innerHTML = `
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="5"/>
+                        <path d="M20 21a8 8 0 0 0-16 0"/>
+                    </svg>
+                </div>
+                <h3>${currentUser.name}</h3>
+                <p>${currentUser.email}</p>
+            </div>
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <span class="stat-value">${cart.length}</span>
+                    <span class="stat-label">Cart Items</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">${wishlist.length}</span>
+                    <span class="stat-label">Wishlist</span>
+                </div>
+            </div>
+            <button class="btn-secondary btn-logout" onclick="logout()">Logout</button>
+        `;
+    } else {
+        document.getElementById('authTabs').style.display = 'flex';
+        document.getElementById('loginForm').style.display = 'block';
+        document.getElementById('registerForm').style.display = 'none';
+        profileContent.style.display = 'none';
+    }
+}
+
+function switchAuthTab(tab) {
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+
+    if (tab === 'login') {
+        loginTab.classList.add('active');
+        registerTab.classList.remove('active');
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+    } else {
+        loginTab.classList.remove('active');
+        registerTab.classList.add('active');
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+    }
+}
+
+function login(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+    const user = users.find(u => u.email === email && u.password === password);
+
+    if (user) {
+        currentUser = user;
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        updateProfileUI();
+        alert('Welcome back, ' + user.name + '!');
+    } else {
+        alert('Invalid email or password');
+    }
+}
+
+function register(e) {
+    e.preventDefault();
+    const name = document.getElementById('registerName').value;
+    const email = document.getElementById('registerEmail').value;
+    const password = document.getElementById('registerPassword').value;
+
+    const users = JSON.parse(localStorage.getItem('users') || '[]');
+
+    if (users.some(u => u.email === email)) {
+        alert('Email already registered');
+        return;
+    }
+
+    const newUser = { name, email, password };
+    users.push(newUser);
+    localStorage.setItem('users', JSON.stringify(users));
+
+    currentUser = newUser;
+    localStorage.setItem('currentUser', JSON.stringify(newUser));
+    updateProfileUI();
+    alert('Registration successful! Welcome, ' + name + '!');
+}
+
+function logout() {
+    currentUser = null;
+    localStorage.removeItem('currentUser');
+    updateProfileUI();
+    alert('You have been logged out');
+}
+
+// ===== Local Storage =====
+function saveToLocalStorage() {
+    localStorage.setItem('cart', JSON.stringify(cart));
+    localStorage.setItem('wishlist', JSON.stringify(wishlist));
+}
+
+function loadFromLocalStorage() {
+    const savedCart = localStorage.getItem('cart');
+    const savedWishlist = localStorage.getItem('wishlist');
+    const savedUser = localStorage.getItem('currentUser');
+
+    if (savedCart) cart = JSON.parse(savedCart);
+    if (savedWishlist) wishlist = JSON.parse(savedWishlist);
+    if (savedUser) currentUser = JSON.parse(savedUser);
+}
+
 // ===== Event Listeners =====
-// Cart button
+// Cart
 cartBtn.addEventListener('click', openCart);
 closeCart.addEventListener('click', closeCartDrawer);
 cartOverlay.addEventListener('click', (e) => {
@@ -299,7 +569,7 @@ checkoutModal.addEventListener('click', (e) => {
     if (e.target === checkoutModal) closeCheckoutModal();
 });
 
-// Form submission
+// Checkout form
 checkoutForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -313,21 +583,42 @@ checkoutForm.addEventListener('submit', (e) => {
         notes: document.getElementById('notes').value
     };
 
-    // Validate required fields
     if (!formData.name || !formData.email || !formData.phone || !formData.address || !formData.city || !formData.zip) {
         alert('Please fill in all required fields');
         return;
     }
 
-    // Success
     alert('Order placed successfully! We will contact you soon for delivery confirmation.');
 
-    // Reset
     cart = [];
     updateCartUI();
     closeCheckoutModal();
     checkoutForm.reset();
 });
+
+// Search
+searchBtn.addEventListener('click', openSearch);
+closeSearch.addEventListener('click', closeSearchModal);
+searchModal.addEventListener('click', (e) => {
+    if (e.target === searchModal) closeSearchModal();
+});
+searchInput.addEventListener('input', (e) => performSearch(e.target.value));
+
+// Wishlist
+wishlistBtn.addEventListener('click', openWishlist);
+closeWishlist.addEventListener('click', closeWishlistModal);
+wishlistModal.addEventListener('click', (e) => {
+    if (e.target === wishlistModal) closeWishlistModal();
+});
+
+// Profile
+profileBtn.addEventListener('click', openProfile);
+closeProfile.addEventListener('click', closeProfileModal);
+profileModal.addEventListener('click', (e) => {
+    if (e.target === profileModal) closeProfileModal();
+});
+loginForm.addEventListener('submit', login);
+registerForm.addEventListener('submit', register);
 
 // Keyboard escape key
 document.addEventListener('keydown', (e) => {
@@ -335,11 +626,34 @@ document.addEventListener('keydown', (e) => {
         closeCartDrawer();
         closeProductDetail();
         closeCheckoutModal();
+        closeSearchModal();
+        closeWishlistModal();
+        closeProfileModal();
     }
+});
+
+// ===== Auto-Hide Header on Scroll =====
+let lastScrollTop = 0;
+const header = document.querySelector('.header');
+
+window.addEventListener('scroll', () => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+    if (scrollTop > lastScrollTop && scrollTop > 80) {
+        // Scrolling down - hide header
+        header.classList.add('hide');
+    } else {
+        // Scrolling up - show header
+        header.classList.remove('hide');
+    }
+
+    lastScrollTop = scrollTop;
 });
 
 // ===== Initialize =====
 document.addEventListener('DOMContentLoaded', () => {
+    loadFromLocalStorage();
     renderProducts();
     updateCartUI();
+    updateWishlistUI();
 });
